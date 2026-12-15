@@ -1,8 +1,0 @@
-.venv/
-venv/
-__pycache__/
-*.py[cod]
-.streamlit/secrets.toml
-data/*.xlsx
-data/*.csv
-.DS_Store

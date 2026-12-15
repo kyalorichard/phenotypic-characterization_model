@@ -1,0 +1,3 @@
+Species,Model,Test n,R2,RMSE_kg,MAE_kg
+Goat,Published exponential heart-girth equation,79,0.8769814841715612,2.2362486722481925,1.8380091893650417
+Sheep,Published exponential heart-girth equation,14,0.7730236324999717,3.1004697032389674,2.423364301558468

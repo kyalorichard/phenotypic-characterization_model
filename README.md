@@ -1,32 +1,39 @@
-# Mali Small Ruminant Intelligence Platform
+---
+title: Mali Small Ruminant Body Weight Estimator
+emoji: 🐐
+colorFrom: green
+colorTo: blue
+sdk: gradio
+sdk_version: 5.44.1
+app_file: app.py
+pinned: false
+---
 
-A Python/Streamlit research application for phenotypic characterization and body-weight estimation in Mali indigenous sheep and goats.
+# Mali Small Ruminant Body Weight Estimator
 
-## Modules
-- Dashboard overview
-- Species-specific body-weight estimation with trained ML models and published equation benchmarks
-- Population characterization
-- Phenotypic diversity
-- Statistical comparisons
-- Multivariate analysis (PCA and clustering)
-- Machine-learning population classification
-- Scientific reporting and exports
+A species-specific regression application for estimating live body weight of indigenous Mali goats and sheep from morphometric measurements.
 
-Conservation intelligence and genomic intelligence are intentionally excluded from this application.
+## Model options
+- Heart girth only: lowest field measurement burden.
+- Three morphometric measurements: heart girth, height at rump and height at withers.
 
-## Run locally
+## Files
+- `app.py`: Gradio application.
+- `models/`: trained model pipelines and metadata.
+- `outputs/`: holdout evaluation tables.
+- `train.py`: reproducible model training and evaluation script.
 
+## Local run
 ```bash
 pip install -r requirements.txt
-streamlit run streamlit_app.py
+python app.py
 ```
 
-The cleaned animal-level Excel workbook is intentionally not committed. Place an authorized copy at `data/mali_data.xlsx` to enable dataset-dependent analyses. Without it, the application can still load its included body-weight model artefacts; upload or add the data locally for the remaining analysis pages.
+## Retrain
+Place the approved workbook at `data/mali_data.xlsx`, then run:
+```bash
+python train.py --data data/mali_data.xlsx
+```
 
-## Streamlit Community Cloud
-
-Connect this repository to Streamlit Community Cloud and set the main file path to `streamlit_app.py`.
-
-## Research caveat
-
-Reported prediction metrics are from an internal farmer-group holdout. External validation is required before operational livestock-management use.
+## Validation status
+The current model release uses one 80/20 farmer-group holdout with a fixed random seed. It is an initial internal validation, not independent external validation. Sheep sample size in the test set is small. Review the technical report and data-quality notes before operational use.

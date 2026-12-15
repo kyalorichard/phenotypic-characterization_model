@@ -1,0 +1,25 @@
+{
+  "project": "Mali Small Ruminant Body Weight Estimation AI",
+  "version": "1.0.0",
+  "source_workbook": "Mali_sheep_goat_genomic_characterization_data_consolidation updated_clean.xlsx",
+  "source_sheet": "Data_Entry",
+  "records": 474,
+  "species_counts": {
+    "Goat": 372,
+    "Sheep": 102
+  },
+  "target_counts": {
+    "Goat": 366,
+    "Sheep": 101
+  },
+  "split": "GroupShuffleSplit by Farmer_ID; missing Farmer_ID assigned unique record groups",
+  "test_size": 0.2,
+  "random_state": 42,
+  "predictor_cleaning": "Morphometric predictors outside 35\u2013150 cm set to missing; median imputation fitted on training data.",
+  "limitations": [
+    "Single random group holdout; no external validation.",
+    "Small sheep test set.",
+    "Farmer_ID missing for some records; missing IDs treated as unique groups.",
+    "Predictions should be used as decision support, not as a substitute for calibrated weighing scales."
+  ]
+}
