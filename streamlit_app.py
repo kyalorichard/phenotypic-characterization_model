@@ -6,6 +6,7 @@ import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go
 import joblib
+from body_weight_api_client import predict_via_api, compare_via_api, check_api_health
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 from sklearn.impute import SimpleImputer
@@ -55,12 +56,7 @@ def load_data():
     for c,lo,hi in [('Height_Withers_cm',25,120),('Height_Rump_cm',25,120),('Heart_Girth_cm',25,150),('Body_Weight_kg',5,100)]:
         if c in d: d.loc[~d[c].between(lo,hi),c]=np.nan
     return d
-@st.cache_resource
-def model(sp,var): return joblib.load(MODEL_DIR/f'{sp.lower()}_{var}.joblib')
 def published(sp,hg): return (1.8881*np.exp(.037002*hg)) if sp=='Goat' else (2.2911*np.exp(.033389*hg))
-def predict(sp,var,hg,rh=None,wh=None):
-    b=model(sp,var); row={'Heart_Girth_cm_model':float(hg),'Height_Rump_cm_model':rh,'Height_Withers_cm_model':wh}
-    x=pd.DataFrame([{k:row[k] for k in b['features']}]); return float(b['pipeline'].predict(x)[0]),b
 def card(label,value,sub=''):
     st.markdown(f'<div class="metric-card"><div class="metric-label">{label}</div><div class="metric-value">{value}</div><div class="metric-sub">{sub}</div></div>',unsafe_allow_html=True)
 def clean_numeric(d,cols):
@@ -79,7 +75,7 @@ with st.sidebar:
     st.markdown('---')
     if not df.empty:
         st.markdown('**DATASET**'); st.caption(f"Mali small ruminants\n\n{len(df):,} animals\n\n{(df.Species=='Goat').sum()} goats • {(df.Species=='Sheep').sum()} sheep\n\nCleaned characterization workbook")
-    st.caption('Research prototype • Streamlit edition')
+    st.caption('Research prototype • Streamlit frontend • FastAPI inference service')
 st.markdown('<div class="topbar"><h1>🇲🇱 Mali Small Ruminant Intelligence Platform</h1><p>Phenotypic Characterization &nbsp;•&nbsp; Body-Weight AI &nbsp;•&nbsp; Population Analytics</p></div>',unsafe_allow_html=True)
 if df.empty:
     st.error('Dataset not found. Put the cleaned workbook at data/mali_data.xlsx.'); st.stop()
@@ -115,7 +111,7 @@ elif page=='Body-Weight Estimation (AI)':
                 try:
                     if method=='Published equation': est=published(sp,hg); model_name='Published exponential equation'
                     else:
-                        variant='heart_girth' if 'Heart girth' in method else 'multi_morphometric'; est,b=predict(sp,variant,hg,rh,wh); model_name=b['model_name']
+                        variant='heart_girth' if 'Heart girth' in method else 'multi_morphometric'; result=predict_via_api(sp,variant,hg,rh,wh); est=result['estimated_weight_kg']; model_name=result['model_name']
                     st.session_state['bw_result']={'species':sp,'estimate':est,'model':model_name,'hg':hg,'rh':rh,'wh':wh}
                 except Exception as e: st.error(f'Prediction failed: {e}')
             r=st.session_state.get('bw_result')
@@ -123,10 +119,21 @@ elif page=='Body-Weight Estimation (AI)':
                 st.markdown(f"<div class='result-card'><b>Estimated Body Weight ({sp})</b><div class='result-number'>{r['estimate']:.2f} kg</div><div>{r['model']}</div><small>Heart girth {r['hg']:.1f} cm • Rump {r['rh']:.1f} cm • Withers {r['wh']:.1f} cm</small></div>",unsafe_allow_html=True)
             else: st.info('Enter measurements and select Estimate Body Weight.')
             try:
-                hg_ml,hgb=predict(sp,'heart_girth',hg); mm,mb=predict(sp,'multi_morphometric',hg,rh,wh); pub=published(sp,hg)
-                comp=pd.DataFrame({'Estimation method':['Published equation',f"ML — Heart girth ({hgb['model_name']})",f"ML — Multi-morphometric ({mb['model_name']})"],'Estimated weight (kg)':[pub,hg_ml,mm]}); comp['Difference vs published (kg)']=comp.iloc[:,1]-pub
-                st.subheader('Model Comparison'); st.dataframe(comp.style.format({'Estimated weight (kg)':'{:.2f}','Difference vs published (kg)':'{:+.2f}'}),use_container_width=True,hide_index=True)
-            except Exception as e: st.warning(f'Model comparison unavailable: {e}')
+                comparison=compare_via_api(sp,hg,rh,wh); pub=float(comparison['published_equation_kg'])
+                rows=[{'Estimation method':'Published equation','Estimated weight (kg)':pub}]
+                for item in comparison.get('models',[]):
+                    if item.get('error'):
+                        st.caption(f"API note — {item.get('model_variant')}: {item['error']}")
+                        continue
+                    label='ML — Heart girth' if item['model_variant']=='heart_girth' else 'ML — Multi-morphometric'
+                    rows.append({'Estimation method':f"{label} ({item['model_name']})",'Estimated weight (kg)':float(item['estimated_weight_kg'])})
+                comp=pd.DataFrame(rows)
+                if len(comp)>1:
+                    comp['Difference vs published (kg)']=comp['Estimated weight (kg)']-pub
+                    st.subheader('Model Comparison'); st.dataframe(comp.style.format({'Estimated weight (kg)':'{:.2f}','Difference vs published (kg)':'{:+.2f}'}),use_container_width=True,hide_index=True)
+                else:
+                    st.info('Published equation is available. Configure the FastAPI model service to enable ML comparisons.')
+            except Exception as e: st.info(f'ML comparison unavailable: {e}. The published equation remains available.')
         st.caption('Research estimates are not substitutes for calibrated scales. Sheep holdout sample is small; external validation remains necessary.')
     with t2:
         st.subheader('Grouped holdout performance')
