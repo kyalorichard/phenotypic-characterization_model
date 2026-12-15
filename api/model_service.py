@@ -19,9 +19,9 @@ class ModelService:
 
     def _artifact_path(self, filename: str) -> Path:
         local_path = self.local_dir / filename
-        if local_path.exists():
-            return local_path
         if not self.repo_id:
+            if local_path.exists():
+                return local_path
             raise FileNotFoundError(
                 f"Model artefact {filename} is not available locally and HF_MODEL_REPO_ID is not configured."
             )
