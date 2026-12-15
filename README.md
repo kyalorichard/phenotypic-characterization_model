@@ -1,33 +1,32 @@
-# Mali Small Ruminant Phenotypic Characterization Platform
+# Mali Small Ruminant Intelligence Platform
 
-A Python and Streamlit research application for phenotypic characterization and body-weight estimation in Mali indigenous sheep and goats.
+A Python/Streamlit research application for phenotypic characterization and body-weight estimation in Mali indigenous sheep and goats.
 
-## Current scope
-
-- Dashboard overview and dataset summaries
-- Species-specific body-weight estimation (published equation and trained ML models)
+## Modules
+- Dashboard overview
+- Species-specific body-weight estimation with trained ML models and published equation benchmarks
 - Population characterization
-- Phenotypic diversity summaries
+- Phenotypic diversity
 - Statistical comparisons
 - Multivariate analysis (PCA and clustering)
 - Machine-learning population classification
 - Scientific reporting and exports
 
-Conservation intelligence and genomic intelligence are intentionally excluded from this application scope.
+Conservation intelligence and genomic intelligence are intentionally excluded from this application.
 
 ## Run locally
 
 ```bash
-pip install -r requirements_streamlit.txt
+pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-The cleaned animal-level workbook is not committed by default. Place an authorized local copy at `data/mali_data.xlsx` if required by the analytical modules. Model artefacts may be included in `models/`.
+The cleaned animal-level Excel workbook is intentionally not committed. Place an authorized copy at `data/mali_data.xlsx` to enable dataset-dependent analyses. Without it, the application can still load its included body-weight model artefacts; upload or add the data locally for the remaining analysis pages.
 
-## Deployment
+## Streamlit Community Cloud
 
-This repository is structured for local Streamlit testing first. Configure Streamlit Community Cloud to use `streamlit_app.py` once the project files and dependency manifest have been committed.
+Connect this repository to Streamlit Community Cloud and set the main file path to `streamlit_app.py`.
 
 ## Research caveat
 
-Model performance is based on internal validation described in the accompanying model documentation. External validation is required before operational livestock-management use.
+Reported prediction metrics are from an internal farmer-group holdout. External validation is required before operational livestock-management use.
