@@ -7,13 +7,21 @@ DEFAULT_TIMEOUT = (5, 45)
 
 
 def api_base_url():
-    return os.getenv("BODY_WEIGHT_API_URL", "").strip().rstrip("/")
+    # Streamlit Community Cloud secrets are exposed through st.secrets,
+    # not guaranteed to be present in os.environ.
+    value = os.getenv("BODY_WEIGHT_API_URL", "").strip()
+    if not value:
+        try:
+            value = str(st.secrets.get("BODY_WEIGHT_API_URL", "")).strip()
+        except Exception:
+            value = ""
+    return value.rstrip("/")
 
 
 def predict_via_api(species, variant, heart_girth_cm, rump_height_cm=None, withers_height_cm=None):
     base = api_base_url()
     if not base:
-        raise RuntimeError("Body-weight API is not configured. Set BODY_WEIGHT_API_URL in Streamlit secrets or environment variables.")
+        raise RuntimeError("Body-weight API is not configured. Add BODY_WEIGHT_API_URL to Streamlit Cloud → App settings → Secrets.")
     payload = {"heart_girth_cm": float(heart_girth_cm)}
     if rump_height_cm is not None:
         payload["rump_height_cm"] = float(rump_height_cm)
@@ -31,7 +39,7 @@ def predict_via_api(species, variant, heart_girth_cm, rump_height_cm=None, withe
 def compare_via_api(species, heart_girth_cm, rump_height_cm, withers_height_cm):
     base = api_base_url()
     if not base:
-        raise RuntimeError("Body-weight API is not configured. Set BODY_WEIGHT_API_URL in Streamlit secrets or environment variables.")
+        raise RuntimeError("Body-weight API is not configured. Add BODY_WEIGHT_API_URL to Streamlit Cloud → App settings → Secrets.")
     response = requests.post(
         f"{base}/predict/{species.lower()}/compare",
         json={
