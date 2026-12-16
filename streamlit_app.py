@@ -129,7 +129,7 @@ with st.sidebar:
     except Exception:
         api_label="Unavailable"; api_color="#f5a3a3"
     st.markdown(f'<div class="sidebar-foot">INFERENCE SERVICE<br/><span style="color:{api_color};font-weight:700">● {api_label}</span><br/>Streamlit workspace • FastAPI • Hugging Face models</div>',unsafe_allow_html=True)
-st.markdown('<div class="topbar"><h1>🇲🇱 Small ruminants Phenotypic characterization intelligence platform</h1><p>Phenotypic Characterization &nbsp;•&nbsp; Body-Weight Estimation &nbsp;•&nbsp; Population Analytics</p></div>',unsafe_allow_html=True)
+st.markdown('<div class="topbar"><h1>Small ruminants Phenotypic characterization intelligence platform</h1><p>Phenotypic Characterization &nbsp;•&nbsp; Body-Weight Estimation &nbsp;•&nbsp; Population Analytics</p></div>',unsafe_allow_html=True)
 if df.empty and page!='Dataset Upload & Analysis':
     st.error('Bundled Mali dataset not found. Use Dataset Upload & Analysis to explore a new dataset.'); st.stop()
 
