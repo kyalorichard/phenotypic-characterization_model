@@ -30,29 +30,44 @@ IDCOLS=['Record_ID','Animal_ID','Sample_Number','Farmer_ID','Tag_Number','Photo_
 st.set_page_config(page_title='Small ruminants Phenotypic characterization intelligence platform',page_icon='🐐',layout='wide',initial_sidebar_state='expanded')
 st.markdown('''<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html,body,[class*="css"]{font-family:Inter,sans-serif}.stApp{background:#f3f6fa}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,#071f36 0%,#0b2d49 55%,#103c59 100%);border-right:1px solid #1b4967}
-[data-testid="stSidebar"] *{color:#eaf2f8}
-[data-testid="stSidebar"] [data-testid="stButton"] button{width:100%;text-align:left;justify-content:flex-start;border:1px solid transparent;border-radius:9px;padding:.58rem .78rem;background:transparent;color:#dbe8f2;font-weight:550;transition:all .15s ease}
-[data-testid="stSidebar"] [data-testid="stButton"] button:hover{background:#174461;border-color:#2c607e;color:#fff}
-[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]{background:linear-gradient(100deg,#17628a,#1b7894);border:1px solid #3985a4;color:#fff;box-shadow:0 3px 10px #04182755}
-.sidebar-brand{padding:13px 12px 16px;border:1px solid #28516b;border-radius:13px;background:linear-gradient(135deg,#103a58,#0c2b45);margin:4px 0 18px}
-.sidebar-brand .eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#91b8cf;font-weight:700}
-.sidebar-brand .brand-title{font-size:17px;line-height:1.25;font-weight:800;color:#fff;margin-top:7px}
-.sidebar-brand .brand-sub{font-size:11px;color:#b8cfdd;margin-top:6px;line-height:1.45}
-.sidebar-section{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#8fb2c8;font-weight:800;margin:15px 0 6px;padding-left:4px}
-.sidebar-foot{border-top:1px solid #28516b;margin-top:16px;padding:12px 4px 2px;color:#a9c1d0;font-size:10px;line-height:1.6}
-.sidebar-stat{background:#0d3551;border:1px solid #28536e;border-radius:10px;padding:10px 11px;margin-top:9px;color:#e8f2f8;font-size:11px;line-height:1.55}
-.sidebar-stat strong{color:#fff;font-size:17px;display:block}
-.topbar{background:linear-gradient(105deg,#082b4b,#145b76);padding:19px 24px;border-radius:13px;color:white;margin-bottom:18px;box-shadow:0 5px 18px #173b5520}
-.topbar h1{font-size:26px;margin:0;color:white;font-weight:800}.topbar p{margin:6px 0 0;color:#d9e9f3;font-size:13px}
-.panel{background:white;border:1px solid #dce5ef;border-radius:13px;padding:16px 18px;margin-bottom:12px;box-shadow:0 2px 8px #1d35570a}
-.metric-card{background:white;border:1px solid #dce5ef;border-radius:12px;padding:13px 15px;min-height:94px}
-.metric-label{font-size:11px;color:#64748b;font-weight:700;letter-spacing:.04em}.metric-value{font-size:25px;color:#102b49;font-weight:800;margin-top:4px}.metric-sub{font-size:11px;color:#64748b}
-.result-card{background:linear-gradient(100deg,#dcfce9,#e9fbf0);border:1px solid #b9ebca;border-radius:12px;padding:18px 20px;color:#14532d}
-.result-number{font-size:38px;font-weight:850;line-height:1.15;color:#166534}
-div[data-testid="stButton"] button[kind="primary"]{background:#0759d7;border-color:#0759d7;font-weight:700}
-.block-container{padding-top:1.2rem;padding-bottom:2rem}
+:root{--icarda-forest:#103f35;--icarda-deep:#0b302a;--icarda-green:#176b59;--icarda-teal:#238b75;--icarda-mint:#e8f4ee;--icarda-paper:#f5f7f5;--icarda-ink:#20352f;--icarda-muted:#6b7d76;--icarda-line:#dce6e0}
+html,body,[class*="css"]{font-family:Inter,Arial,sans-serif;font-size:13px;color:var(--icarda-ink)}
+.stApp{background:var(--icarda-paper)}
+.block-container{max-width:1440px;padding-top:1.65rem;padding-bottom:2.4rem}
+h1{font-size:1.65rem!important;font-weight:750!important;color:#173d33!important;letter-spacing:-.025em}
+h2{font-size:1.32rem!important;font-weight:700!important;color:#20483d!important}
+h3{font-size:1.08rem!important;font-weight:700!important;color:#294d42!important}
+p,li,label,.stMarkdown{font-size:13px}
+small,.stCaption{font-size:11px!important;color:var(--icarda-muted)}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#0d382f 0%,#103f35 58%,#12483b 100%);border-right:1px solid #24584b}
+[data-testid="stSidebar"] *{color:#e8f2ed}
+[data-testid="stSidebar"] [data-testid="stButton"] button{width:100%;text-align:left;justify-content:flex-start;border:1px solid transparent;border-radius:7px;padding:.48rem .68rem;background:transparent;color:#e0eee7;font-size:12px;font-weight:500;transition:all .15s ease}
+[data-testid="stSidebar"] [data-testid="stButton"] button:hover{background:#24594c;border-color:#3c7464;color:#fff}
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]{background:#e9f3ee;border:1px solid #d7e8df;color:#19483b;box-shadow:0 2px 7px #061e1833;font-weight:700}
+.sidebar-brand{padding:13px 12px 15px;border:1px solid #2b6253;border-radius:9px;background:linear-gradient(135deg,#174c40,#10382f);margin:4px 0 16px}
+.sidebar-brand .eyebrow{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#b5d6c8;font-weight:700}
+.sidebar-brand .brand-title{font-size:15px;line-height:1.3;font-weight:800;color:#fff;margin-top:7px}
+.sidebar-brand .brand-sub{font-size:10px;color:#c2d9cf;margin-top:6px;line-height:1.5}
+.sidebar-section{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#b5d1c5;font-weight:700;margin:13px 0 6px;padding:8px 9px;border:1px solid #376b5d;border-radius:7px;background:#17473c}
+.sidebar-foot{border-top:1px solid #376456;margin-top:15px;padding:11px 4px 2px;color:#c2d9cf;font-size:10px;line-height:1.6}
+.sidebar-stat{background:#194b3f;border:1px solid #376b5d;border-radius:8px;padding:9px 10px;margin-top:8px;color:#e8f2ed;font-size:10px;line-height:1.55}
+.sidebar-stat strong{color:#fff;font-size:16px;display:block}
+.topbar{background:linear-gradient(108deg,#103f35 0%,#176b59 58%,#238b75 100%);padding:22px 25px;border-radius:12px;color:white;margin-bottom:18px;box-shadow:0 7px 18px #173b5518;position:relative;overflow:hidden}
+.topbar:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff20;border-radius:50%;right:-35px;top:-100px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06}
+.topbar h1{font-size:23px!important;margin:0;color:white!important;font-weight:800!important;letter-spacing:-.02em}
+.topbar p{margin:7px 0 0;color:#e0eee8;font-size:12px}
+.panel{background:#fff;border:1px solid var(--icarda-line);border-radius:9px;padding:15px 17px;margin-bottom:11px;box-shadow:0 2px 7px #183d2d08}
+.metric-card{background:#fff;border:1px solid var(--icarda-line);border-radius:9px;padding:12px 14px;min-height:88px;box-shadow:0 2px 6px #183d2d08}
+.metric-label{font-size:10px;color:#687b73;font-weight:700;letter-spacing:.045em}.metric-value{font-size:23px;color:#174b3d;font-weight:800;margin-top:4px}.metric-sub{font-size:10px;color:#74847d}
+.result-card{background:linear-gradient(100deg,#e8f4ee,#f3f8f5);border:1px solid #c9dfd3;border-radius:9px;padding:17px 19px;color:#194b3d}
+.result-number{font-size:35px;font-weight:800;line-height:1.15;color:#176b59}
+div[data-testid="stButton"] button[kind="primary"]{background:#176b59;border-color:#176b59;color:white;font-weight:700}
+div[data-testid="stButton"] button[kind="primary"]:hover{background:#105444;border-color:#105444}
+[data-testid="stDataFrame"],[data-testid="stTable"]{border:1px solid var(--icarda-line);border-radius:8px;overflow:hidden}
+[data-testid="stMetric"]{background:#fff;border:1px solid var(--icarda-line);border-radius:8px;padding:10px 12px}
+[data-testid="stExpander"]{border:1px solid var(--icarda-line);border-radius:8px;background:#fff}
+[data-baseweb="select"]>div,[data-baseweb="input"]>div{border-color:#cbdad2;border-radius:7px}
+hr{border-color:#dce6e0}
 </style>''',unsafe_allow_html=True)
 
 @st.cache_data(show_spinner=False)
