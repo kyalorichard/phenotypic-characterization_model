@@ -114,10 +114,11 @@ if page=='Dataset Upload & Analysis':
                     quality=pd.DataFrame({'Variable':clean.columns,'Data type':[str(clean[x].dtype) for x in clean.columns],'Missing n':clean.isna().sum().values,'Missing %':(100*clean.isna().mean()).round(1).values,'Unique n':[clean[x].nunique(dropna=True) for x in clean.columns]})
                     st.subheader('Completeness and data types'); st.dataframe(quality,use_container_width=True,hide_index=True)
                     st.subheader('Exploratory analysis')
+                    goat_n=int(clean['Species'].eq('Goat').sum()); sheep_n=int(clean['Species'].eq('Sheep').sum())
                     x,y,z=st.columns(3)
                     with x: card('ANIMALS',f'{len(clean):,}','Uploaded rows; verify one row per record')
-                    with y: card('GOATS',f'{int((clean.Species==\'Goat\').sum()):,}','Species records')
-                    with z: card('SHEEP',f'{int((clean.Species==\'Sheep\').sum()):,}','Species records')
+                    with y: card('GOATS',f'{goat_n:,}','Species records')
+                    with z: card('SHEEP',f'{sheep_n:,}','Species records')
                     st.plotly_chart(px.histogram(clean,x='Species',color='Species',title='Records by species'),use_container_width=True)
                     numeric=[col for col in clean.select_dtypes(include=np.number).columns if clean[col].notna().sum()>=2 and clean[col].nunique()>1]
                     if numeric:
