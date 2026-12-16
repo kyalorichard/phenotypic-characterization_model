@@ -7,6 +7,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import joblib
 from body_weight_api_client import predict_via_api, compare_via_api, check_api_health
+from dataset_workspace import validate_dataset
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 from sklearn.impute import SimpleImputer
@@ -68,7 +69,7 @@ def fdr_table(rows):
     return out
 
 df=load_data(); metrics=pd.read_csv(OUT/'holdout_metrics.csv') if (OUT/'holdout_metrics.csv').exists() else pd.DataFrame(); baselines=pd.read_csv(OUT/'published_baseline_metrics.csv') if (OUT/'published_baseline_metrics.csv').exists() else pd.DataFrame(); preds=pd.read_csv(OUT/'holdout_predictions.csv') if (OUT/'holdout_predictions.csv').exists() else pd.DataFrame()
-NAV=['Dashboard','Body-Weight Estimation (AI)','Population Characterization','Phenotypic Diversity','Statistical Comparisons','Multivariate Analysis','Machine-Learning Classification','Scientific Reporting']
+NAV=['Dashboard','Dataset Upload & Analysis','Body-Weight Estimation (AI)','Population Characterization','Phenotypic Diversity','Statistical Comparisons','Multivariate Analysis','Machine-Learning Classification','Scientific Reporting']
 with st.sidebar:
     st.markdown('## 🇲🇱 Mali Small Ruminant'); st.markdown('### Intelligence Platform'); st.caption('Phenotypic characterization • AI • Population analytics')
     page=st.radio('NAVIGATION',NAV,index=1)
@@ -77,10 +78,66 @@ with st.sidebar:
         st.markdown('**DATASET**'); st.caption(f"Mali small ruminants\n\n{len(df):,} animals\n\n{(df.Species=='Goat').sum()} goats • {(df.Species=='Sheep').sum()} sheep\n\nCleaned characterization workbook")
     st.caption('Research prototype • Streamlit frontend • FastAPI inference service')
 st.markdown('<div class="topbar"><h1>🇲🇱 Mali Small Ruminant Intelligence Platform</h1><p>Phenotypic Characterization &nbsp;•&nbsp; Body-Weight AI &nbsp;•&nbsp; Population Analytics</p></div>',unsafe_allow_html=True)
-if df.empty:
-    st.error('Dataset not found. Put the cleaned workbook at data/mali_data.xlsx.'); st.stop()
+if df.empty and page!='Dataset Upload & Analysis':
+    st.error('Bundled Mali dataset not found. Use Dataset Upload & Analysis to explore a new dataset.'); st.stop()
 
-if page=='Dashboard':
+if page=='Dataset Upload & Analysis':
+    st.header('Dataset Upload & Analysis')
+    st.write('Upload a new sheep/goat dataset for quality checks and exploratory analysis. Uploaded data are analysed in this session only; the reference Mali dataset and deployed prediction models are not replaced or retrained.')
+    with st.expander('Dataset preparation guidelines', expanded=True):
+        st.markdown('''**Supported files:** CSV (`.csv`) or Excel (`.xlsx`, `.xls`). Maximum upload size: 25 MB. For Excel, select the worksheet containing animal-level records.\n\n**Required field**\n- `Species`: use `Goat` or `Sheep` for every record. Case-insensitive values are accepted.\n\n**Recommended fields for body-weight compatibility**\n- `Heart_Girth_cm`: chest circumference immediately behind the forelegs, in centimetres.\n- `Height_Rump_cm`: ground to highest point of rump, in centimetres.\n- `Height_Withers_cm`: ground to highest point of withers, in centimetres.\n- `Body_Weight_kg`: observed live body weight in kilograms (needed for evaluation against observed weights).\n\n**Recommended grouping / traceability fields**\n- `Animal_ID`, `Farmer_ID`, `Record_ID`, `Breed_Population`, `Animal_Sex`, `District`, `Region`, `Estimated_Age_Years`. Keep one row per animal/measurement occasion; use a unique record identifier for repeated measurements.\n\n**Data rules**\n- One header row; one animal record per row; no merged cells, subtotals, or title rows.\n- Store measurements as numeric values, not text with units. Use decimal points and consistent units. Do not mix cm with inches or kg with pounds.\n- Encode missing values as blank cells; do not use zero to mean missing.\n- Use consistent species, sex, breed/population, and location labels. Remove names, phone numbers, and other direct personal identifiers.\n- Keep a copy of the original file. The platform flags implausible values; it does not silently delete them. Review flagged records before scientific interpretation.\n\n**Model applicability:** the deployed ML models were trained on the Mali reference population. Uploading another population enables exploratory analysis, not automatic model retraining or external validation. Do not treat its predictions as validated for a new breed, country, or production system.''')
+    uploaded=st.file_uploader('Upload dataset',type=['csv','xlsx','xls'],help='CSV or Excel file; maximum 25 MB.')
+    if uploaded is not None:
+        if uploaded.size > 25*1024*1024:
+            st.error('File exceeds the 25 MB upload limit.')
+        else:
+            try:
+                if uploaded.name.lower().endswith('.csv'):
+                    raw=pd.read_csv(uploaded)
+                else:
+                    xls=pd.ExcelFile(uploaded)
+                    sheet=st.selectbox('Worksheet',xls.sheet_names)
+                    raw=pd.read_excel(xls,sheet_name=sheet)
+                clean,errors,warnings_list=validate_dataset(raw)
+                st.subheader('Validation report')
+                a,b,c=st.columns(3)
+                with a: card('ROWS',f'{len(clean):,}','Uploaded records')
+                with b: card('COLUMNS',f'{len(clean.columns):,}','Detected variables')
+                with c: card('DUPLICATE ROWS',f'{int(clean.duplicated().sum()):,}','Exact duplicates')
+                for msg in errors: st.error(msg)
+                for msg in warnings_list: st.warning(msg)
+                if not errors:
+                    st.success('Minimum structure passed. Review warnings and confirm measurement units before analysis.')
+                    st.session_state['uploaded_analysis_df']=clean
+                    st.session_state['uploaded_analysis_name']=uploaded.name
+                    st.subheader('Dataset preview'); st.dataframe(clean.head(30),use_container_width=True,hide_index=True)
+                    quality=pd.DataFrame({'Variable':clean.columns,'Data type':[str(clean[x].dtype) for x in clean.columns],'Missing n':clean.isna().sum().values,'Missing %':(100*clean.isna().mean()).round(1).values,'Unique n':[clean[x].nunique(dropna=True) for x in clean.columns]})
+                    st.subheader('Completeness and data types'); st.dataframe(quality,use_container_width=True,hide_index=True)
+                    st.subheader('Exploratory analysis')
+                    x,y,z=st.columns(3)
+                    with x: card('ANIMALS',f'{len(clean):,}','Uploaded rows; verify one row per record')
+                    with y: card('GOATS',f'{int((clean.Species==\'Goat\').sum()):,}','Species records')
+                    with z: card('SHEEP',f'{int((clean.Species==\'Sheep\').sum()):,}','Species records')
+                    st.plotly_chart(px.histogram(clean,x='Species',color='Species',title='Records by species'),use_container_width=True)
+                    numeric=[col for col in clean.select_dtypes(include=np.number).columns if clean[col].notna().sum()>=2 and clean[col].nunique()>1]
+                    if numeric:
+                        trait=st.selectbox('Numeric variable to inspect',numeric)
+                        st.plotly_chart(px.histogram(clean,x=trait,color='Species' if 'Species' in clean else None,marginal='box',title=f'Distribution of {trait}'),use_container_width=True)
+                        st.dataframe(clean.groupby('Species')[trait].agg(['count','mean','std','median','min','max']).reset_index().round(3),use_container_width=True,hide_index=True)
+                    group_options=[c for c in ['Breed_Population','Animal_Sex','District','Region'] if c in clean and clean[c].notna().nunique()>1]
+                    if group_options:
+                        group=st.selectbox('Optional population grouping',group_options)
+                        st.dataframe(clean.groupby(['Species',group],dropna=False).size().reset_index(name='Records'),use_container_width=True,hide_index=True)
+                    st.download_button('Download normalized dataset',clean.to_csv(index=False).encode('utf-8'),file_name='normalized_'+uploaded.name.rsplit('.',1)[0]+'.csv',mime='text/csv')
+                    st.download_button('Download data-quality report',quality.to_csv(index=False).encode('utf-8'),file_name='dataset_quality_report.csv',mime='text/csv')
+                else:
+                    st.info('Correct the required structural errors and upload the revised file. The existing Mali platform dataset remains unchanged.')
+            except Exception as exc:
+                st.error(f'Could not read this file: {type(exc).__name__}: {exc}. Check the file format and worksheet.')
+    else:
+        st.info('Upload a CSV or Excel file to begin validation and analysis.')
+
+elif page=='Dashboard':
     st.header('Research Overview')
     a,b,c,d=st.columns(4)
     with a: card('ANIMAL RECORDS',f'{len(df):,}','Cleaned characterization dataset')
