@@ -31,10 +31,19 @@ st.set_page_config(page_title='Mali Small Ruminant Intelligence Platform',page_i
 st.markdown('''<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 html,body,[class*="css"]{font-family:Inter,sans-serif}.stApp{background:#f3f6fa}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,#09243e,#102f4e)}
-[data-testid="stSidebar"] *{color:#f4f8fc!important}
-[data-testid="stSidebar"] [data-testid="stRadio"] label{padding:8px 10px;border-radius:8px}
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:#174c69}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#071f36 0%,#0b2d49 55%,#103c59 100%);border-right:1px solid #1b4967}
+[data-testid="stSidebar"] *{color:#eaf2f8}
+[data-testid="stSidebar"] [data-testid="stButton"] button{width:100%;text-align:left;justify-content:flex-start;border:1px solid transparent;border-radius:9px;padding:.58rem .78rem;background:transparent;color:#dbe8f2;font-weight:550;transition:all .15s ease}
+[data-testid="stSidebar"] [data-testid="stButton"] button:hover{background:#174461;border-color:#2c607e;color:#fff}
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]{background:linear-gradient(100deg,#17628a,#1b7894);border:1px solid #3985a4;color:#fff;box-shadow:0 3px 10px #04182755}
+.sidebar-brand{padding:13px 12px 16px;border:1px solid #28516b;border-radius:13px;background:linear-gradient(135deg,#103a58,#0c2b45);margin:4px 0 18px}
+.sidebar-brand .eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#91b8cf;font-weight:700}
+.sidebar-brand .brand-title{font-size:17px;line-height:1.25;font-weight:800;color:#fff;margin-top:7px}
+.sidebar-brand .brand-sub{font-size:11px;color:#b8cfdd;margin-top:6px;line-height:1.45}
+.sidebar-section{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#8fb2c8;font-weight:800;margin:15px 0 6px;padding-left:4px}
+.sidebar-foot{border-top:1px solid #28516b;margin-top:16px;padding:12px 4px 2px;color:#a9c1d0;font-size:10px;line-height:1.6}
+.sidebar-stat{background:#0d3551;border:1px solid #28536e;border-radius:10px;padding:10px 11px;margin-top:9px;color:#e8f2f8;font-size:11px;line-height:1.55}
+.sidebar-stat strong{color:#fff;font-size:17px;display:block}
 .topbar{background:linear-gradient(105deg,#082b4b,#145b76);padding:19px 24px;border-radius:13px;color:white;margin-bottom:18px;box-shadow:0 5px 18px #173b5520}
 .topbar h1{font-size:26px;margin:0;color:white;font-weight:800}.topbar p{margin:6px 0 0;color:#d9e9f3;font-size:13px}
 .panel{background:white;border:1px solid #dce5ef;border-radius:13px;padding:16px 18px;margin-bottom:12px;box-shadow:0 2px 8px #1d35570a}
@@ -71,12 +80,40 @@ def fdr_table(rows):
 df=load_data(); metrics=pd.read_csv(OUT/'holdout_metrics.csv') if (OUT/'holdout_metrics.csv').exists() else pd.DataFrame(); baselines=pd.read_csv(OUT/'published_baseline_metrics.csv') if (OUT/'published_baseline_metrics.csv').exists() else pd.DataFrame(); preds=pd.read_csv(OUT/'holdout_predictions.csv') if (OUT/'holdout_predictions.csv').exists() else pd.DataFrame()
 NAV=['Dashboard','Dataset Upload & Analysis','Body-Weight Estimation (AI)','Population Characterization','Phenotypic Diversity','Statistical Comparisons','Multivariate Analysis','Machine-Learning Classification','Scientific Reporting']
 with st.sidebar:
-    st.markdown('## 🇲🇱 Mali Small Ruminant'); st.markdown('### Intelligence Platform'); st.caption('Phenotypic characterization • AI • Population analytics')
-    page=st.radio('NAVIGATION',NAV,index=0)
-    st.markdown('---')
+    st.markdown("""<div class="sidebar-brand">
+      <div class="eyebrow">Research &amp; analytics suite</div>
+      <div class="brand-title">🇲🇱 Small Ruminant<br/>Intelligence</div>
+      <div class="brand-sub">Phenotypic characterization<br/>Body-weight AI • Population analytics</div>
+    </div>""",unsafe_allow_html=True)
+    nav_groups=[
+      ("Workspace", [("Dashboard","▦"),("Dataset Upload & Analysis","⇧")]),
+      ("Research analytics", [("Population Characterization","◈"),("Phenotypic Diversity","◇"),("Statistical Comparisons","∑"),("Multivariate Analysis","◎"),("Machine-Learning Classification","⌘")]),
+      ("AI & reporting", [("Body-Weight Estimation (AI)","⚖"),("Scientific Reporting","▤")])
+    ]
+    if "active_page" not in st.session_state or st.session_state["active_page"] not in NAV:
+        st.session_state["active_page"]="Dashboard"
+    for group_name, items in nav_groups:
+        st.markdown(f'<div class="sidebar-section">{group_name}</div>',unsafe_allow_html=True)
+        for label, glyph in items:
+            key="nav_"+label.replace(" ","_").replace("&","and").replace("(","").replace(")","")
+            if st.button(f"{glyph}   {label}",key=key,use_container_width=True,type="primary" if st.session_state["active_page"]==label else "secondary"):
+                st.session_state["active_page"]=label
+                st.rerun()
+    page=st.session_state["active_page"]
+    st.markdown('<div class="sidebar-section">Reference dataset</div>',unsafe_allow_html=True)
     if not df.empty:
-        st.markdown('**DATASET**'); st.caption(f"Mali small ruminants\n\n{len(df):,} animals\n\n{(df.Species=='Goat').sum()} goats • {(df.Species=='Sheep').sum()} sheep\n\nCleaned characterization workbook")
-    st.caption('Research prototype • Streamlit frontend • FastAPI inference service')
+        goats=int((df.Species=='Goat').sum()); sheep=int((df.Species=='Sheep').sum())
+        st.markdown(f'<div class="sidebar-stat"><strong>{len(df):,}</strong>Reference records<br/>{goats:,} goats &nbsp;•&nbsp; {sheep:,} sheep</div>',unsafe_allow_html=True)
+    else:
+        st.markdown('<div class="sidebar-stat">No bundled reference dataset detected. Upload a dataset to begin.</div>',unsafe_allow_html=True)
+    try:
+        api_state=check_api_health()
+        api_ok=api_state.get("status")=="ok"
+        api_label="Connected" if api_ok else "Check configuration"
+        api_color="#75d6a1" if api_ok else "#f5c36a"
+    except Exception:
+        api_label="Unavailable"; api_color="#f5a3a3"
+    st.markdown(f'<div class="sidebar-foot">INFERENCE SERVICE<br/><span style="color:{api_color};font-weight:700">● {api_label}</span><br/>Streamlit workspace • FastAPI • Hugging Face models</div>',unsafe_allow_html=True)
 st.markdown('<div class="topbar"><h1>🇲🇱 Mali Small Ruminant Intelligence Platform</h1><p>Phenotypic Characterization &nbsp;•&nbsp; Body-Weight AI &nbsp;•&nbsp; Population Analytics</p></div>',unsafe_allow_html=True)
 if df.empty and page!='Dataset Upload & Analysis':
     st.error('Bundled Mali dataset not found. Use Dataset Upload & Analysis to explore a new dataset.'); st.stop()
