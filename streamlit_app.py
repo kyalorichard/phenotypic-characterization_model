@@ -141,8 +141,35 @@ if page=='Dataset Upload & Analysis':
     st.write('Upload a new sheep/goat dataset for quality checks and exploratory analysis. A successfully validated upload becomes the active dataset for the dashboard analytics in this session. The bundled Mali reference dataset is retained and can be restored. Deployed body-weight models are not retrained or replaced.')
     with st.expander('Dataset preparation guidelines', expanded=True):
         st.markdown('''**Supported files:** CSV (`.csv`) or Excel (`.xlsx`). Maximum upload size: 25 MB. For Excel, select the worksheet containing animal-level records.\n\n**Required field**\n- `Species`: use `Goat` or `Sheep` for every record. Case-insensitive values are accepted.\n\n**Recommended fields for body-weight compatibility**\n- `Heart_Girth_cm`: chest circumference immediately behind the forelegs, in centimetres.\n- `Height_Rump_cm`: ground to highest point of rump, in centimetres.\n- `Height_Withers_cm`: ground to highest point of withers, in centimetres.\n- `Body_Weight_kg`: observed live body weight in kilograms (needed for evaluation against observed weights).\n\n**Recommended grouping / traceability fields**\n- `Animal_ID`, `Farmer_ID`, `Record_ID`, `Breed_Population`, `Animal_Sex`, `District`, `Region`, `Estimated_Age_Years`. Keep one row per animal/measurement occasion; use a unique record identifier for repeated measurements.\n\n**Data rules**\n- One header row; one animal record per row; no merged cells, subtotals, or title rows.\n- Store measurements as numeric values, not text with units. Use decimal points and consistent units. Do not mix cm with inches or kg with pounds.\n- Encode missing values as blank cells; do not use zero to mean missing.\n- Use consistent species, sex, breed/population, and location labels. Remove names, phone numbers, and other direct personal identifiers.\n- Keep a copy of the original file. The platform flags implausible values; it does not silently delete them. Review flagged records before scientific interpretation.\n\n**Model applicability:** the deployed ML models were trained on the Mali reference population. Uploading another population enables exploratory analysis, not automatic model retraining or external validation. Do not treat its predictions as validated for a new breed, country, or production system.''')
-    template='Species,Animal_ID,Farmer_ID,Record_ID,Breed_Population,Animal_Sex,Heart_Girth_cm,Height_Rump_cm,Height_Withers_cm,Body_Weight_kg,Estimated_Age_Years,District,Region\nGoat,G001,F001,R001,Population_A,Female,66,62,60,21.5,2,District_A,Region_A\nSheep,S001,F002,R002,Population_B,Male,70,65,63,28.0,3,District_B,Region_B\n'
-    st.download_button('Download CSV template',template,file_name='small_ruminant_dataset_template.csv',mime='text/csv')
+    # Full schema covers every variable consumed by dashboard analytics.
+    template_columns = [
+        'Species','Animal_ID','Record_ID','Sample_Number','Farmer_ID','Tag_Number','Photo_Number',
+        'Measurement_Date','Country','Region','District','Village','Breed_Population','Breed',
+        'Animal_Sex','Estimated_Age_Years','Parity','Production_System','Management_System',
+        'Height_Withers_cm','Height_Rump_cm','Heart_Girth_cm','Body_Weight_kg',
+        'GPS_Latitude','GPS_Longitude','Daily_Milk_Yield_litres','Lactation_Length_days',
+        *QUAL
+    ]
+    template_columns = list(dict.fromkeys(template_columns))
+    template_rows = [
+        {'Species':'Goat','Animal_ID':'G001','Record_ID':'R001','Farmer_ID':'F001',
+         'Breed_Population':'Population_A','Animal_Sex':'Female','Heart_Girth_cm':66,
+         'Height_Rump_cm':62,'Height_Withers_cm':60,'Body_Weight_kg':21.5,
+         'Estimated_Age_Years':2,'District':'District_A','Region':'Region_A'},
+        {'Species':'Sheep','Animal_ID':'S001','Record_ID':'R002','Farmer_ID':'F002',
+         'Breed_Population':'Population_B','Animal_Sex':'Male','Heart_Girth_cm':70,
+         'Height_Rump_cm':65,'Height_Withers_cm':63,'Body_Weight_kg':28.0,
+         'Estimated_Age_Years':3,'District':'District_B','Region':'Region_B'}
+    ]
+    template_df = pd.DataFrame(template_rows, columns=template_columns)
+    template = template_df.to_csv(index=False, lineterminator='\\n')
+    st.download_button('Download complete dashboard CSV template',template,file_name='small_ruminant_complete_dashboard_template.csv',mime='text/csv')
+    st.caption(f'Complete schema: {len(template_columns)} columns covering identification, population, morphometrics, production, geography and all configured qualitative phenotypic traits.')
+    data_dictionary = pd.DataFrame([
+        {'Variable':col,'Dashboard use':'Required' if col=='Species' else ('Quantitative phenotypic analysis' if col in CORE or col in ['Estimated_Age_Years','Parity','Daily_Milk_Yield_litres','Lactation_Length_days'] else ('Qualitative phenotypic diversity' if col in QUAL else 'Identification, grouping, filtering or geographic context')),'Unit / format':('cm' if col.endswith('_cm') else 'kg' if col=='Body_Weight_kg' else 'years' if col=='Estimated_Age_Years' else 'litres/day' if col=='Daily_Milk_Yield_litres' else 'days' if col=='Lactation_Length_days' else 'decimal degrees' if col in ['GPS_Latitude','GPS_Longitude'] else 'category / text; date as YYYY-MM-DD where applicable') }
+        for col in template_columns
+    ])
+    st.download_button('Download CSV data dictionary',data_dictionary.to_csv(index=False).encode('utf-8'),file_name='small_ruminant_dashboard_data_dictionary.csv',mime='text/csv')
     uploaded=st.file_uploader('Upload dataset',type=['csv','xlsx'],help='CSV or XLSX file; maximum 25 MB.')
     if uploaded is not None:
         if uploaded.size > 25*1024*1024:
