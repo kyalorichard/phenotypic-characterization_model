@@ -43,7 +43,7 @@ small,.stCaption{font-size:11px!important;color:var(--icarda-muted)}
 [data-testid="stSidebar"] *{color:#e8f2ed}
 [data-testid="stSidebar"] [data-testid="stButton"] button{width:100%;text-align:left;justify-content:flex-start;border:1px solid transparent;border-radius:7px;padding:.48rem .68rem;background:transparent;color:#e0eee7;font-size:12px;font-weight:500;transition:all .15s ease}
 [data-testid="stSidebar"] [data-testid="stButton"] button:hover{background:#24594c;border-color:#3c7464;color:#fff}
-[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]{background:#e9f3ee;border:1px solid #d7e8df;color:#19483b;box-shadow:0 2px 7px #061e1833;font-weight:700}
+[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]{background:linear-gradient(100deg,#238b75,#176b59);border:1px solid #4aa18b;color:#ffffff;box-shadow:0 3px 9px #061e1833;font-weight:700}
 .sidebar-brand{padding:13px 12px 15px;border:1px solid #2b6253;border-radius:9px;background:linear-gradient(135deg,#174c40,#10382f);margin:4px 0 16px}
 .sidebar-brand .eyebrow{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#b5d6c8;font-weight:700}
 .sidebar-brand .brand-title{font-size:15px;line-height:1.3;font-weight:800;color:#fff;margin-top:7px}
