@@ -162,7 +162,7 @@ if page=='Dataset Upload & Analysis':
          'Estimated_Age_Years':3,'District':'District_B','Region':'Region_B'}
     ]
     template_df = pd.DataFrame(template_rows, columns=template_columns)
-    template = template_df.to_csv(index=False, lineterminator='\\n')
+    template = template_df.to_csv(index=False, lineterminator='\n')
     st.download_button('Download complete dashboard CSV template',template,file_name='small_ruminant_complete_dashboard_template.csv',mime='text/csv')
     st.caption(f'Complete schema: {len(template_columns)} columns covering identification, population, morphometrics, production, geography and all configured qualitative phenotypic traits.')
     data_dictionary = pd.DataFrame([
