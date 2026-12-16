@@ -27,7 +27,7 @@ CORE=['Height_Withers_cm','Height_Rump_cm','Heart_Girth_cm','Body_Weight_kg']
 QUAL=['Coat_Colour','Coat_Pattern','Body_Skin_Colour','Horns','Horn_Shape','Horn_Orientation','Ear_Orientation','Facial_Profile','Ruff','Goat_Wattles','Goat_Beard','Goat_Fibre_Type','Goat_Hair_Type','Goat_Hair_Length','Sheep_Fibre_Type','Sheep_Tail_Type','Sheep_Tail_Shape','Sheep_Tail_Length']
 IDCOLS=['Record_ID','Animal_ID','Sample_Number','Farmer_ID','Tag_Number','Photo_Number']
 
-st.set_page_config(page_title='Mali Small Ruminant Intelligence Platform',page_icon='🐐',layout='wide',initial_sidebar_state='expanded')
+st.set_page_config(page_title='Small ruminants Phenotypic characterization intelligence platform',page_icon='🐐',layout='wide',initial_sidebar_state='expanded')
 st.markdown('''<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 html,body,[class*="css"]{font-family:Inter,sans-serif}.stApp{background:#f3f6fa}
@@ -82,8 +82,8 @@ NAV=['Dashboard','Dataset Upload & Analysis','Body-Weight Estimation (AI)','Popu
 with st.sidebar:
     st.markdown("""<div class="sidebar-brand">
       <div class="eyebrow">Research &amp; analytics suite</div>
-      <div class="brand-title">🇲🇱 Small Ruminant<br/>Intelligence</div>
-      <div class="brand-sub">Phenotypic characterization<br/>Body-weight AI • Population analytics</div>
+      <div class="brand-title">Small Ruminants<br/>Phenotypic Characterization<br/>Intelligence Platform</div>
+      <div class="brand-sub">Body-weight AI • Population analytics</div>
     </div>""",unsafe_allow_html=True)
     nav_groups=[
       ("Workspace", [("Dashboard","▦"),("Dataset Upload & Analysis","⇧")]),
@@ -114,7 +114,7 @@ with st.sidebar:
     except Exception:
         api_label="Unavailable"; api_color="#f5a3a3"
     st.markdown(f'<div class="sidebar-foot">INFERENCE SERVICE<br/><span style="color:{api_color};font-weight:700">● {api_label}</span><br/>Streamlit workspace • FastAPI • Hugging Face models</div>',unsafe_allow_html=True)
-st.markdown('<div class="topbar"><h1>🇲🇱 Mali Small Ruminant Intelligence Platform</h1><p>Phenotypic Characterization &nbsp;•&nbsp; Body-Weight AI &nbsp;•&nbsp; Population Analytics</p></div>',unsafe_allow_html=True)
+st.markdown('<div class="topbar"><h1>🇲🇱 Small ruminants Phenotypic characterization intelligence platform</h1><p>Phenotypic Characterization &nbsp;•&nbsp; Body-Weight AI &nbsp;•&nbsp; Population Analytics</p></div>',unsafe_allow_html=True)
 if df.empty and page!='Dataset Upload & Analysis':
     st.error('Bundled Mali dataset not found. Use Dataset Upload & Analysis to explore a new dataset.'); st.stop()
 
@@ -356,4 +356,4 @@ elif page=='Scientific Reporting':
     st.json(summary); st.download_button('Download dataset quality manifest',json.dumps(summary,indent=2,default=str),file_name='data_quality_manifest.json',mime='application/json')
     st.download_button('Download cleaned analysis dataset',df.to_csv(index=False),file_name='mali_analysis_dataset.csv',mime='text/csv')
 
-st.markdown('---'); st.caption('Mali Small Ruminant Intelligence Platform • Research prototype • Model outputs require independent validation before operational use.')
+st.markdown('---'); st.caption('Small ruminants Phenotypic characterization intelligence platform • Research prototype • Model outputs require independent validation before operational use.')
